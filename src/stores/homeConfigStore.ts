@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import {
+  type HomeBasicInfo,
   getHomeConfig,
-  createBanner,
-  updateBanner,
-  deleteBanner,
+  updateHomeBasicInfo,
   createHotProduct,
   updateHotProduct,
   deleteHotProduct,
@@ -17,10 +16,33 @@ import {
 } from '@/api/homeConfig'
 
 export const useHomeConfigStore = defineStore('homeConfig', () => {
-  const banners = ref<any[]>([])
+  const normalizeBrandModules = (modules?: Array<{ title: string; content: string }>) => {
+    const list = Array.isArray(modules) ? modules.slice(0, 4) : []
+    while (list.length < 4) {
+      list.push({ title: '', content: '' })
+    }
+    return list
+  }
+
   const hotProducts = ref<any[]>([])
   const newProducts = ref<any[]>([])
   const activities = ref<any[]>([])
+  const basicInfo = ref<HomeBasicInfo>({
+    heroTitle: '一杯好茶',
+    heroSubtitle: '用心做好每一杯茶',
+    heroButtonText: '浏览产品',
+    heroButtonLink: '/web/products',
+    heroBackgroundType: 'default',
+    heroBackgroundImageUrl: '',
+    heroVideoUrl: '',
+    heroVideoPoster: '',
+    brandModules: normalizeBrandModules([
+      { title: '品牌主张', content: '让当代茶饮回归茶本身，以稳定品质传递温和、真实、可持续的生活方式。' },
+      { title: '品牌价值观', content: '真材实料、长期主义、诚实沟通，用稳定品质建立长期信任。' },
+      { title: '品牌愿景', content: '成为更具东方审美与国际表达力的新式茶饮品牌，让好茶走进更多人的日常。' },
+      { title: '市场定位', content: '面向追求质感生活的城市消费者，提供兼具风味层次与空间体验的精品茶饮。' }
+    ])
+  })
   const loading = ref(false)
 
   // 获取首页配置
@@ -28,10 +50,16 @@ export const useHomeConfigStore = defineStore('homeConfig', () => {
     loading.value = true
     try {
       const res = await getHomeConfig()
-      banners.value = res.banners || []
       hotProducts.value = res.hotProducts || []
       newProducts.value = res.newProducts || []
       activities.value = res.activities || []
+      if (res.basicInfo) {
+        basicInfo.value = {
+          ...basicInfo.value,
+          ...res.basicInfo,
+          brandModules: normalizeBrandModules(res.basicInfo.brandModules || basicInfo.value.brandModules)
+        }
+      }
       return res
     } catch (error) {
       console.error('Failed to fetch home config:', error)
@@ -39,22 +67,6 @@ export const useHomeConfigStore = defineStore('homeConfig', () => {
     } finally {
       loading.value = false
     }
-  }
-
-  // Banner CRUD
-  const addBanner = async (data: any) => {
-    await createBanner(data)
-    await fetchHomeConfig()
-  }
-
-  const editBanner = async (id: string | number, data: any) => {
-    await updateBanner(id, data)
-    await fetchHomeConfig()
-  }
-
-  const removeBanner = async (id: string | number) => {
-    await deleteBanner(id)
-    await fetchHomeConfig()
   }
 
   // 热销产品 CRUD
@@ -105,16 +117,21 @@ export const useHomeConfigStore = defineStore('homeConfig', () => {
     await fetchHomeConfig()
   }
 
+  const saveBasicInfo = async (data: HomeBasicInfo) => {
+    await updateHomeBasicInfo(data)
+    basicInfo.value = {
+      ...data,
+      brandModules: normalizeBrandModules(data.brandModules || [])
+    }
+  }
+
   return {
-    banners,
     hotProducts,
     newProducts,
     activities,
+    basicInfo,
     loading,
     fetchHomeConfig,
-    addBanner,
-    editBanner,
-    removeBanner,
     addHotProduct,
     editHotProduct,
     removeHotProduct,
@@ -123,6 +140,7 @@ export const useHomeConfigStore = defineStore('homeConfig', () => {
     removeNewProduct,
     addActivity,
     editActivity,
-    removeActivity
+    removeActivity,
+    saveBasicInfo
   }
 })

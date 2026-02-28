@@ -1,9 +1,9 @@
 <template>
-  <div class="page">
-    <el-card>
+  <div class="admin-page">
+    <el-card class="admin-card">
       <template #header>
-        <div class="header">
-          <span>视频管理</span>
+        <div class="admin-header">
+          <span class="admin-title">视频管理</span>
           <el-button type="primary" @click="openAdd">新增视频</el-button>
         </div>
       </template>
@@ -150,14 +150,3 @@ async function remove(id: string | number) {
   }
 }
 </script>
-
-<style scoped>
-.page {
-  padding: 16px;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>

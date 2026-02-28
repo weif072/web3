@@ -1,9 +1,9 @@
 <template>
-  <div class="page">
-    <el-card>
+  <div class="admin-page">
+    <el-card class="admin-card">
       <template #header>
-        <div class="header">
-          <span>产品管理</span>
+        <div class="admin-header">
+          <span class="admin-title">产品管理</span>
           <el-button type="primary" @click="openAdd">新增产品</el-button>
         </div>
       </template>
@@ -35,11 +35,8 @@
           <el-input v-model="form.name" placeholder="输入产品名称" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="form.category" placeholder="选择分类">
-            <el-option label="热饮" value="热饮" />
-            <el-option label="冷饮" value="冷饮" />
-            <el-option label="甜品" value="甜品" />
-            <el-option label="其他" value="其他" />
+          <el-select v-model="form.category" placeholder="选择或输入产品系列" filterable allow-create default-first-option>
+            <el-option v-for="item in seriesOptions" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="价格" required>
@@ -77,6 +74,7 @@ const productStore = useProductStore()
 const visible = ref(false)
 const isEdit = ref(false)
 const editId = ref<string | number | null>(null)
+const seriesOptions = ['奶茶', '果茶', '纯茶', '咖啡', '轻食', '其他']
 
 const form = reactive<Omit<Product, 'id'>>({
   name: '',
@@ -149,14 +147,3 @@ async function remove(id: string | number) {
   }
 }
 </script>
-
-<style scoped>
-.page {
-  padding: 16px;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>

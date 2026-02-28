@@ -1,8 +1,5 @@
 <template>
   <div class="web-layout">
-    <div class="top-notice">
-      新中式茶饮 · 当季上新进行中
-    </div>
     <!-- 导航栏 -->
     <header class="web-header">
       <div class="header-container">
@@ -64,31 +61,29 @@
 
 <style scoped>
 .web-layout {
+  --bg-main: #f4f0e6;
+  --bg-soft: #efe8d9;
+  --bg-card: #fffdf8;
+  --text-main: #2f2a22;
+  --text-soft: #6f6658;
+  --accent: #7f8f77;
+  --accent-dark: #5f6f57;
+  --line: rgba(127, 143, 119, 0.3);
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f7f7f3;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: #171717;
-}
-
-.top-notice {
-  height: 34px;
-  background: #111;
-  color: rgba(255, 255, 255, 0.86);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: 1.2px;
-  font-size: 12px;
+  background: var(--bg-main);
+  font-family: 'Noto Serif SC', 'Source Han Serif CN', 'STSong', serif;
+  color: var(--text-main);
 }
 
 .web-header {
-  background: rgba(247, 247, 243, 0.88);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(250, 246, 237, 0.9);
+  border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
   position: sticky;
-  top: 34px;
+  top: 0;
   z-index: 100;
 }
 
@@ -112,15 +107,15 @@
 .logo-cn {
   font-size: 23px;
   letter-spacing: 3px;
-  font-weight: 700;
-  color: #111;
+  font-weight: 500;
+  color: var(--text-main);
 }
 
 .logo-en {
   font-size: 12px;
   letter-spacing: 2px;
-  color: #7c7c7c;
-  font-weight: 600;
+  color: var(--text-soft);
+  font-weight: 500;
 }
 
 .nav-menu {
@@ -130,13 +125,14 @@
 }
 
 .nav-link {
-  color: #3b3b3b;
+  color: var(--text-soft);
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 400;
   transition: color 0.3s;
   position: relative;
   padding-bottom: 3px;
+  letter-spacing: 0.08em;
 }
 
 .nav-link::after {
@@ -145,9 +141,14 @@
   bottom: -7px;
   left: 0;
   width: 0;
-  height: 2px;
-  background: #111;
+  height: 1px;
+  background: var(--accent);
   transition: width 0.3s;
+}
+
+.nav-link:hover,
+.nav-link.router-link-active {
+  color: var(--accent-dark);
 }
 
 .nav-link:hover::after,
@@ -156,8 +157,8 @@
 }
 
 .admin-link {
-  background: #1a1a1a;
-  color: #fff !important;
+  background: var(--accent-dark);
+  color: #f7f3e9 !important;
   padding: 8px 18px;
   border-radius: 2px;
   font-size: 13px;
@@ -168,8 +169,8 @@
 }
 
 .admin-link:hover {
-  background: #333;
-  color: #fff !important;
+  background: var(--accent);
+  color: #f7f3e9 !important;
 }
 
 .web-main {
@@ -177,10 +178,11 @@
 }
 
 .web-footer {
-  background: #111;
-  color: #fff;
+  background: linear-gradient(160deg, #2c362b 0%, #222b21 100%);
+  color: #f7f3e9;
   padding: 74px 32px 30px;
   margin-top: 90px;
+  border-top: 1px solid rgba(230, 214, 188, 0.24);
 }
 
 .footer-container {
@@ -194,7 +196,7 @@
   gap: 46px;
   margin-bottom: 40px;
   padding-bottom: 40px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(230, 214, 188, 0.22);
 }
 
 .footer-brand {
@@ -205,7 +207,7 @@
 
 .brand-desc {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(247, 243, 233, 0.7);
   line-height: 1.8;
   max-width: 280px;
 }
@@ -220,7 +222,7 @@
 
 .footer-column p {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(247, 243, 233, 0.76);
   margin-bottom: 8px;
   line-height: 1.6;
 }
@@ -232,7 +234,7 @@
 
 .social-links a,
 .footer-column a {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(247, 243, 233, 0.74);
   text-decoration: none;
   font-size: 13px;
   transition: color 0.3s;
@@ -240,36 +242,34 @@
 
 .social-links a:hover,
 .footer-column a:hover {
-  color: #fff;
+  color: #ead9bf;
 }
 
 .contact-btn {
   display: inline-block;
-  background: #fff;
-  color: #1a1a1a;
+  background: transparent;
+  color: #ead9bf;
+  border: 1px solid rgba(234, 217, 191, 0.75);
   padding: 9px 18px;
-  border-radius: 999px;
-  font-weight: 500;
+  border-radius: 0;
+  font-weight: 400;
   margin-top: 12px;
   font-size: 13px !important;
+  letter-spacing: 0.08em;
 }
 
 .contact-btn:hover {
-  background: rgba(255, 255, 255, 0.9);
+  background: #ead9bf;
+  color: #253024;
 }
 
 .footer-bottom {
   text-align: center;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(247, 243, 233, 0.55);
 }
 
 @media (max-width: 768px) {
-  .top-notice {
-    height: 30px;
-    font-size: 11px;
-  }
-
   .header-container {
     padding: 0 16px;
     height: 58px;

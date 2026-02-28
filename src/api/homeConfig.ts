@@ -1,11 +1,27 @@
 import request from './request'
 
+export interface BrandModule {
+  title: string
+  content: string
+}
+
+export interface HomeBasicInfo {
+  heroTitle: string
+  heroSubtitle: string
+  heroButtonText: string
+  heroButtonLink: string
+  heroBackgroundType: 'default' | 'image' | 'video'
+  heroBackgroundImageUrl: string
+  heroVideoUrl: string
+  heroVideoPoster: string
+  brandModules: BrandModule[]
+}
+
 export interface HomeConfig {
-  banners: any[]
   hotProducts: any[]
   newProducts: any[]
   activities: any[]
-  basicInfo?: any
+  basicInfo?: HomeBasicInfo
 }
 
 // 获取首页配置
@@ -13,17 +29,12 @@ export const getHomeConfig = () => {
   return request.get<any, HomeConfig>('/home-config')
 }
 
-// Banner 管理
-export const createBanner = (data: any) => {
-  return request.post('/home-config/banners', data)
+export const getHomeBasicInfo = () => {
+  return request.get<any, HomeBasicInfo>('/home-config/basic-info')
 }
 
-export const updateBanner = (id: string | number, data: any) => {
-  return request.put(`/home-config/banners/${id}`, data)
-}
-
-export const deleteBanner = (id: string | number) => {
-  return request.delete(`/home-config/banners/${id}`)
+export const updateHomeBasicInfo = (data: HomeBasicInfo) => {
+  return request.put('/home-config/basic-info', data)
 }
 
 // 热销产品

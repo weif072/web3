@@ -1,8 +1,8 @@
 <template>
-  <div class="settings-page">
-    <el-card>
+  <div class="admin-page">
+    <el-card class="admin-card">
       <template #header>
-        <span>系统设置</span>
+        <span class="admin-title">系统设置</span>
       </template>
 
       <el-form :model="settingsStore.settings" label-width="150px">
@@ -67,9 +67,3 @@ const reset = () => {
   ElMessage.info('已重置')
 }
 </script>
-
-<style scoped>
-.settings-page {
-  padding: 16px;
-}
-</style>

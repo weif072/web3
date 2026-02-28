@@ -1,36 +1,45 @@
 <template>
   <div class="products-page">
     <div class="page-container">
-      <div class="page-header">
-        <h1>精选产品</h1>
-        <p>品味优质好茶</p>
-      </div>
+      <section class="series-section" v-if="seriesGroups.length > 0">
+        <div class="series-layout">
+          <aside class="series-sidebar">
+            <h2>产品系列</h2>
+            <button
+              v-for="group in seriesGroups"
+              :key="`series-${group.name}`"
+              :class="['series-btn', { active: selectedSeriesName === group.name }]"
+              @click="selectedSeriesName = group.name"
+            >
+              <span class="name">{{ group.name }}</span>
+            </button>
+          </aside>
 
-      <!-- 分类筛选 -->
-      <div class="filter-bar">
-        <button
-          v-for="category in categories"
-          :key="category"
-          :class="['filter-btn', { active: selectedCategory === category }]"
-          @click="selectedCategory = category"
-        >
-          {{ category }}
-        </button>
-      </div>
+          <div class="series-content">
+            <article
+              v-for="item in activeSeriesItems"
+              :key="item.id"
+              class="product-row"
+            >
+              <div class="product-media">
+                <img
+                  :src="item.image || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22760%22 height=%22540%22%3E%3Crect fill=%22%23efe8d9%22 width=%22760%22 height=%22540%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2226%22 fill=%22%238d826f%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3ESeries Preview%3C/text%3E%3C/svg%3E'"
+                  :alt="item.name || item.productName"
+                />
+              </div>
+              <div class="product-info">
+                <h3>{{ item.name || item.productName }}</h3>
+                <p>{{ getDisplayDescription(item.description) }}</p>
+              </div>
+            </article>
 
-      <!-- 产品网格 -->
-      <div v-if="filteredProducts.length > 0" class="products-grid">
-        <div v-for="product in filteredProducts" :key="product.id" class="product-item">
-          <div class="product-image">
-            <img :src="product.image || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22%3E%3Crect fill=%22%23f0f0f0%22 width=%22280%22 height=%22280%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 fill=%22%23888%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3ENo Image%3C/text%3E%3C/svg%3E'" :alt="product.name" />
+            <div v-if="activeSeriesItems.length === 0" class="empty-in-series">
+              <p>该系列暂无产品</p>
+            </div>
           </div>
-          <h3>{{ product.name }}</h3>
-          <p class="desc">{{ product.description }}</p>
-          <p class="price">¥{{ product.price }}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- 空状态 -->
       <div v-else class="empty">
         <p>暂无产品</p>
       </div>
@@ -39,216 +48,307 @@
 </template>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+SC:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500&display=swap');
+
 .products-page {
-  background: linear-gradient(180deg, #f7f7f3 0%, #fafaf8 100%);
+  --bg-main: #f4f0e6;
+  --bg-soft: #ede6d7;
+  --bg-card: #fffdf8;
+  --text-main: #2f2a22;
+  --text-soft: #6f6658;
+  --accent: #7f8f77;
+  --accent-soft: #9aaa90;
+  --line: rgba(127, 143, 119, 0.28);
+
+  background: var(--bg-main);
   min-height: 100vh;
+  color: var(--text-main);
+  font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
 }
 
 .page-container {
-  max-width: 1320px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 88px 28px;
+  padding: 64px 32px 80px;
 }
 
-.page-header {
-  text-align: center;
-  margin-bottom: 56px;
-  position: relative;
+.series-section {
+  margin-bottom: 20px;
+  width: 100%;
+  padding: 0;
 }
 
-.page-header h1 {
-  font-size: 52px;
-  font-weight: 800;
-  margin-bottom: 10px;
-  color: #000;
-  letter-spacing: -1px;
+.series-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 36px;
+  align-items: start;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.series-sidebar {
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.series-sidebar h2 {
+  margin: 0 0 20px;
+  font-size: 56px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  line-height: 1.1;
+  font-family: 'Noto Serif SC', serif;
+}
+
+.series-btn {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 36px;
+  letter-spacing: 0.06em;
+  font-weight: 400;
+  transition: color 0.24s ease;
+  font-family: 'Noto Serif SC', serif;
   line-height: 1.2;
 }
 
-.page-header p {
-  font-size: 15px;
-  color: #757575;
-  font-weight: 400;
-  letter-spacing: 0.5px;
-}
-
-.filter-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 42px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.filter-btn {
-  padding: 10px 22px;
-  border: 1px solid #ddd;
-  background: #fff;
-  cursor: pointer;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 0.3px;
-}
-
-.filter-btn:hover {
-  border-color: #111;
-  color: #111;
-  transform: translateY(-1px);
-}
-
-.filter-btn.active {
-  background: #111;
-  color: #fff;
-  border-color: #111;
-}
-
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-}
-
-.product-item {
+.series-btn .name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   text-align: left;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  border-radius: 18px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
-  overflow: hidden;
-  padding-bottom: 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
-}
-
-.product-item:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08);
-}
-
-.product-image {
   width: 100%;
-  aspect-ratio: 1;
-  margin-bottom: 16px;
-  background: #f5f5f5;
-  border-radius: 0;
-  overflow: hidden;
-  position: relative;
 }
 
-.product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+.series-btn:hover {
+  color: var(--accent-dark);
 }
 
-.product-item:hover .product-image img {
-  transform: scale(1.08);
+.series-btn.active {
+  color: #0b2b4f;
 }
 
-.product-item h3 {
-  font-size: 17px;
-  font-weight: 700;
-  color: #000;
-  margin: 0 16px 8px;
-  letter-spacing: 0.2px;
+.series-content {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
 }
 
-.desc {
-  font-size: 13px;
-  color: #7f7f7f;
-  margin: 0 16px 14px;
-  line-height: 1.6;
-  height: 40px;
-  overflow: hidden;
+.product-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 420px) 1fr;
+  gap: 24px;
+  align-items: stretch;
+  background: transparent;
+  min-height: 300px;
 }
 
-.price {
-  font-size: 22px;
-  font-weight: 800;
-  color: #111;
-  margin: 0 16px;
-  letter-spacing: -0.3px;
+.product-media {
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+}
+
+.product-media img {
+  width: min(100%, 380px);
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.product-info {
+  padding: 28px 22px;
+}
+
+.product-info h3 {
+  margin: 0 0 14px;
+  font-size: 38px;
+  font-weight: 400;
+  color: #0b2b4f;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.product-info p {
+  margin: 0;
+  max-width: 640px;
+  font-size: 26px;
+  line-height: 1.7;
+  color: var(--text-soft);
+  letter-spacing: 0.01em;
 }
 
 .empty {
   text-align: center;
   padding: 90px 20px;
-  color: #7b7b7b;
+  color: var(--text-soft);
   font-size: 16px;
+}
+
+.empty-in-series {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--text-soft);
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
   .page-container {
-    padding: 80px 30px;
+    padding: 72px 24px;
   }
 
-  .page-header h1 {
-    font-size: 42px;
+  .series-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 
-  .products-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+  .series-sidebar {
+    padding: 0;
+  }
+
+  .series-sidebar h2 {
+    font-size: 40px;
+    margin-bottom: 14px;
+  }
+
+  .series-btn {
+    font-size: 24px;
+  }
+
+  .product-row {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .product-media {
+    border-right: 0;
+  }
+
+  .product-info h3 {
+    font-size: 30px;
+  }
+
+  .product-info p {
+    font-size: 20px;
   }
 }
 
 @media (max-width: 768px) {
   .page-container {
-    padding: 60px 20px;
+    padding: 56px 20px 68px;
   }
 
-  .page-header h1 {
-    font-size: 32px;
-  }
-
-  .page-header p {
-    font-size: 14px;
-  }
-
-  .filter-bar {
-    margin-bottom: 40px;
-  }
-
-  .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .series-layout {
     gap: 20px;
   }
 
-  .product-image {
-    margin-bottom: 16px;
+  .series-sidebar h2 {
+    font-size: 34px;
   }
 
-  .product-item h3 {
+  .series-btn {
+    font-size: 20px;
+  }
+
+  .product-row {
+    gap: 0;
+  }
+
+  .product-media img {
+    max-height: 260px;
+  }
+
+  .product-info {
+    padding: 22px 16px;
+  }
+
+  .product-info h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .product-info p {
     font-size: 14px;
-  }
-
-  .price {
-    font-size: 18px;
+    line-height: 1.75;
   }
 }
 </style>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useProductStore } from '@/stores/productStore'
 
 const productStore = useProductStore()
-const selectedCategory = ref('全部')
-const categories = ['全部', '热饮', '冷饮', '甜品', '周边']
+const selectedSeriesName = ref('')
+const DESCRIPTION_LIMIT = 64
 
 const products = computed(() => productStore.products || [])
-
-const filteredProducts = computed(() => {
-  if (selectedCategory.value === '全部') {
-    return products.value
+const getSeriesName = (product: any) => {
+  if (product?.category) {
+    return product.category
   }
-  return products.value.filter(p => p.category === selectedCategory.value)
+
+  const name = product?.name || product?.productName || '成品系列'
+  const splitMark = ['（', '(', '·', '-', ' '].find(mark => name.includes(mark))
+  return splitMark ? name.split(splitMark)[0] : name
+}
+
+const seriesGroups = computed(() => {
+  const map = new Map<string, any[]>()
+
+  products.value.forEach((product) => {
+    const key = getSeriesName(product)
+    if (!map.has(key)) {
+      map.set(key, [])
+    }
+    map.get(key)?.push(product)
+  })
+
+  return Array.from(map.entries()).map(([name, items]) => ({ name, items }))
 })
+
+const activeSeriesGroup = computed(() => {
+  return seriesGroups.value.find(group => group.name === selectedSeriesName.value) || seriesGroups.value[0]
+})
+
+const activeSeriesItems = computed(() => {
+  return activeSeriesGroup.value?.items || []
+})
+
+const getDisplayDescription = (description?: string) => {
+  const fallback = '甄选优质原料，呈现层次分明的口感体验。'
+  const text = (description || fallback).trim()
+  if (text.length <= DESCRIPTION_LIMIT) {
+    return text
+  }
+  return `${text.slice(0, DESCRIPTION_LIMIT)}…`
+}
+
+watch(seriesGroups, (groups) => {
+  if (groups.length === 0) {
+    selectedSeriesName.value = ''
+    return
+  }
+
+  const hasSeries = groups.some(group => group.name === selectedSeriesName.value)
+  if (!hasSeries) {
+    const firstGroup = groups[0]
+    if (firstGroup) {
+      selectedSeriesName.value = firstGroup.name
+    }
+  }
+}, { immediate: true })
 
 onMounted(() => {
   productStore.fetchProducts().catch(() => {

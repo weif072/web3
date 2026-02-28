@@ -156,29 +156,41 @@ const submitContact = () => {
 
 <style scoped>
 .contact-page {
-  background: #fff;
+  --bg-main: #f4f0e6;
+  --bg-soft: #efe8d9;
+  --bg-card: #fffdf8;
+  --text-main: #2f2a22;
+  --text-soft: #6f6658;
+  --accent: #7f8f77;
+  --accent-dark: #5f6f57;
+  --line: rgba(127, 143, 119, 0.3);
+
+  background: var(--bg-main);
   min-height: 100vh;
   overflow-x: hidden;
+  color: var(--text-main);
 }
 
-/* Hero Section */
 .hero-section {
-  background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
-  padding: 100px 40px;
+  background:
+    radial-gradient(circle at 16% 22%, rgba(127, 143, 119, 0.2) 0%, transparent 42%),
+    linear-gradient(145deg, #fbf7ef 0%, #f0e8d9 100%);
+  padding: 96px 40px;
   text-align: center;
-  color: #fff;
+  color: var(--text-main);
   position: relative;
   overflow: hidden;
+  border-bottom: 1px solid var(--line);
 }
 
 .hero-section::before {
   content: '';
   position: absolute;
   top: -50%;
-  right: -10%;
+  right: 2%;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(179, 139, 89, 0.2) 0%, transparent 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -191,98 +203,100 @@ const submitContact = () => {
 }
 
 .hero-content h1 {
-  font-size: 64px;
-  font-weight: 800;
+  font-size: 56px;
+  font-weight: 300;
   margin-bottom: 16px;
-  letter-spacing: -1px;
+  letter-spacing: 0.1em;
 }
 
 .hero-content p {
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  color: var(--text-soft);
   font-weight: 300;
+  letter-spacing: 0.03em;
 }
 
 .page-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 100px 40px;
+  padding: 86px 40px;
 }
 
-/* Contact Info Section */
 .contact-info-section h2,
 .contact-form-section h2,
 .map-section h2,
 .faq-section h2 {
-  font-size: 42px;
-  font-weight: 800;
-  margin-bottom: 60px;
-  color: #000;
-  letter-spacing: -1px;
+  font-size: 38px;
+  font-weight: 300;
+  margin-bottom: 48px;
+  color: var(--text-main);
+  letter-spacing: 0.08em;
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 40px;
-  margin-bottom: 100px;
+  gap: 22px;
+  margin-bottom: 72px;
 }
 
 .info-card {
   text-align: center;
-  padding: 40px;
-  background: #f9f9f9;
+  padding: 30px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
   border-radius: 0;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  border-top: 4px solid #000;
+  border-top: 3px solid var(--accent);
 }
 
 .info-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-  background: #000;
-  color: #fff;
+  transform: translateY(-5px);
+  box-shadow: 0 16px 28px rgba(56, 48, 38, 0.12);
+  background: var(--accent);
+  color: #f7f3e9;
 }
 
 .info-card .icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  font-size: 36px;
+  margin-bottom: 14px;
 }
 
 .info-card h3 {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 400;
   margin-bottom: 12px;
 }
 
 .info-card p {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
   margin: 8px 0;
+  font-weight: 300;
 }
 
 .info-card p.small {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--text-soft);
 }
 
 .info-card:hover p.small {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(247, 243, 233, 0.75);
 }
 
-/* Contact Form Section */
 .contact-wrapper {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  margin-bottom: 100px;
+  gap: 58px;
+  margin-bottom: 82px;
 }
 
 .contact-form {
-  background: #f5f5f5;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
   padding: 60px;
   border-radius: 0;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 14px 26px rgba(56, 48, 38, 0.1);
 }
 
 .form-row {
@@ -297,11 +311,11 @@ const submitContact = () => {
 
 .form-group label {
   display: block;
-  font-size: 14px;
-  font-weight: 700;
-  color: #000;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-soft);
   margin-bottom: 8px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -310,62 +324,62 @@ const submitContact = () => {
 .form-group select {
   width: 100%;
   padding: 14px 18px;
-  border: 2px solid #e8e8e8;
+  border: 1px solid rgba(127, 143, 119, 0.32);
   border-radius: 0;
   font-size: 14px;
   font-family: inherit;
   background: #fff;
-  color: #000;
+  color: var(--text-main);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: #999;
+  color: #9c927f;
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #000;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(127, 143, 119, 0.14);
 }
 
 .submit-btn {
   width: 100%;
   padding: 16px;
-  background: #000;
-  color: #fff;
-  border: none;
+  background: transparent;
+  color: var(--accent-dark);
+  border: 1px solid var(--accent);
   border-radius: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 1px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   margin-top: 8px;
 }
 
 .submit-btn:hover {
-  background: #333;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  background: var(--accent);
+  color: #f7f3e9;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(95, 111, 87, 0.24);
 }
 
-/* Map Section */
 .map-section {
-  margin-bottom: 100px;
+  margin-bottom: 82px;
 }
 
 .map-container {
   border-radius: 0;
   overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 24px rgba(56, 48, 38, 0.1);
 }
 
-/* FAQ Section */
 .faq-section {
   margin-bottom: 60px;
 }
@@ -377,30 +391,31 @@ const submitContact = () => {
 }
 
 .faq-item {
-  padding: 40px;
-  background: #f9f9f9;
+  padding: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
   border-radius: 0;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .faq-item:hover {
-  background: #f0f0f0;
+  background: #f6f1e6;
   transform: translateY(-4px);
 }
 
 .faq-item h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #000;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-main);
   margin-bottom: 12px;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.05em;
 }
 
 .faq-item p {
-  font-size: 14px;
-  color: #666;
+  font-size: 13px;
+  color: var(--text-soft);
   line-height: 1.8;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 /* Responsive */

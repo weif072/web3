@@ -7,9 +7,7 @@
     <el-menu
       router
       :default-active="$route.path"
-      background-color="#0f172a"
-      text-color="#cbd5e1"
-      active-text-color="#fff"
+      class="sidebar-menu"
     >
       <el-menu-item index="/admin/home-config">首页配置</el-menu-item>
       <el-menu-item index="/admin/products">商品管理</el-menu-item>
@@ -31,26 +29,47 @@
 }
 
 .logo {
-  height: 56px;
-  line-height: 56px;
+  height: 72px;
+  line-height: 72px;
   text-align: center;
-  font-weight: bold;
-  color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  border-bottom: 1px solid var(--line);
 }
 
 .logo-link {
-  color: #fff;
+  color: var(--text-main);
   text-decoration: none;
   display: block;
+  letter-spacing: 0.12em;
+  font-size: 18px;
 }
 
 .back-to-site {
-  color: #64748b !important;
+  color: var(--text-soft) !important;
+}
+
+:deep(.sidebar-menu) {
+  border-right: 0;
+  background: transparent;
+}
+
+:deep(.el-menu-item) {
+  color: var(--text-soft);
+  letter-spacing: 0.08em;
+}
+
+:deep(.el-menu-item:hover) {
+  background: rgba(127, 143, 119, 0.12);
+  color: var(--text-main);
+}
+
+:deep(.el-menu-item.is-active) {
+  color: var(--accent-dark);
+  background: rgba(127, 143, 119, 0.18);
 }
 
 :deep(.el-divider) {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--line);
   margin: 10px 0 !important;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="top-header">
-    <span>CMS Demo</span>
+    <span>茶叙 CMS 管理后台</span>
   </div>
 </template>
 
@@ -8,7 +8,9 @@
 
 <style scoped>
 .top-header {
-  font-weight: bold;
+  font-weight: 400;
   font-size: 18px;
+  color: var(--text-main);
+  letter-spacing: 0.08em;
 }
 </style>

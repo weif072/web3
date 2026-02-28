@@ -24,23 +24,25 @@ import TopHeader from "@/components/TopHeader.vue";
 <style scoped>
 .layout {
   height: 100vh;
+  background: var(--bg-main);
 }
 
 .aside {
-  background: #0f172a;
-  color: #fff;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border-right: 1px solid var(--line);
 }
 
 .header {
-  background: #fff;
-  border-bottom: 1px solid #eee;
+  background: rgba(250, 246, 237, 0.9);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  padding: 0 20px;
 }
 
 .main {
-  background: #f5f7fa;
-  padding: 16px;
+  background: var(--bg-main);
+  padding: 0;
 }
 </style>

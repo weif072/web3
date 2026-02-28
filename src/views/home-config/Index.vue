@@ -1,33 +1,83 @@
 <template>
-  <div class="page">
-    <el-card>
+  <div class="admin-page">
+    <el-card class="admin-card">
       <template #header>
-        <span>首页内容管理</span>
+        <span class="admin-title">首页内容管理</span>
       </template>
 
       <el-tabs>
-        <!-- Banner 轮播 -->
-        <el-tab-pane label="Banner 轮播">
-          <div style="margin-bottom: 16px">
-            <el-button type="primary" @click="openAddBanner">新增轮播</el-button>
-          </div>
-          <el-table :data="homeConfigStore.banners" style="width: 100%">
-            <el-table-column prop="title" label="标题" />
-            <el-table-column prop="imageUrl" label="图片" width="200" />
-            <el-table-column prop="link" label="链接" width="150" />
-            <el-table-column prop="order" label="排序" width="80" />
-            <el-table-column label="操作" width="150">
-              <template #default="{ row }">
-                <el-button size="small" @click="openEditBanner(row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteBanner(row.id)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+        <!-- 首页基础信息 -->
+        <el-tab-pane label="首页基础信息">
+          <el-form :model="basicInfoForm" label-width="130px" style="max-width: 900px">
+            <el-form-item label="主标题" required>
+              <el-input v-model="basicInfoForm.heroTitle" />
+            </el-form-item>
+            <el-form-item label="副标题" required>
+              <el-input v-model="basicInfoForm.heroSubtitle" />
+            </el-form-item>
+            <el-form-item label="按钮文字" required>
+              <el-input v-model="basicInfoForm.heroButtonText" />
+            </el-form-item>
+            <el-form-item label="按钮链接" required>
+              <el-input v-model="basicInfoForm.heroButtonLink" placeholder="例如 /web/products" />
+            </el-form-item>
+            <el-form-item label="背景类型" required>
+              <el-radio-group v-model="basicInfoForm.heroBackgroundType">
+                <el-radio-button label="default" value="default">默认渐变</el-radio-button>
+                <el-radio-button label="image" value="image">背景图片</el-radio-button>
+                <el-radio-button label="video" value="video">背景视频</el-radio-button>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-if="basicInfoForm.heroBackgroundType === 'image'" label="背景图片 URL" required>
+              <el-space style="width: 100%" direction="vertical" fill>
+                <el-input v-model="basicInfoForm.heroBackgroundImageUrl" placeholder="输入背景图片地址" />
+                <el-button @click="triggerHeroImageSelect">本地上传图片</el-button>
+              </el-space>
+              <input
+                ref="heroImageFileInput"
+                type="file"
+                accept="image/*"
+                style="display: none"
+                @change="onHeroImageFileChange"
+              />
+            </el-form-item>
+            <el-form-item v-if="basicInfoForm.heroBackgroundType === 'video'" label="背景视频 URL" required>
+              <el-space style="width: 100%" direction="vertical" fill>
+                <el-input v-model="basicInfoForm.heroVideoUrl" placeholder="输入 mp4 视频地址" />
+                <el-button @click="triggerHeroVideoSelect">本地上传视频</el-button>
+              </el-space>
+              <input
+                ref="heroVideoFileInput"
+                type="file"
+                accept="video/*"
+                style="display: none"
+                @change="onHeroVideoFileChange"
+              />
+            </el-form-item>
+            <el-form-item v-if="basicInfoForm.heroBackgroundType === 'video'" label="视频封面图">
+              <el-input v-model="basicInfoForm.heroVideoPoster" placeholder="可选" />
+            </el-form-item>
+
+            <el-divider>品牌介绍模块（4 项）</el-divider>
+            <div v-for="(item, index) in basicInfoForm.brandModules" :key="`brand-module-${index}`">
+              <el-form-item :label="`模块${index + 1}标题`" required>
+                <el-input v-model="item.title" />
+              </el-form-item>
+              <el-form-item :label="`模块${index + 1}文案`" required>
+                <el-input v-model="item.content" type="textarea" :rows="3" />
+              </el-form-item>
+            </div>
+
+            <el-form-item>
+              <el-button type="primary" @click="saveBasicInfo">保存基础信息</el-button>
+              <el-button @click="resetBasicInfo">重置</el-button>
+            </el-form-item>
+          </el-form>
         </el-tab-pane>
 
         <!-- 热销产品 -->
         <el-tab-pane label="热销产品">
-          <div style="margin-bottom: 16px">
+          <div class="admin-action">
             <el-button type="primary" @click="openAddHotProduct">新增热销</el-button>
           </div>
           <el-table :data="homeConfigStore.hotProducts" style="width: 100%">
@@ -46,7 +96,7 @@
 
         <!-- 新品上市 -->
         <el-tab-pane label="新品上市">
-          <div style="margin-bottom: 16px">
+          <div class="admin-action">
             <el-button type="primary" @click="openAddNewProduct">新增新品</el-button>
           </div>
           <el-table :data="homeConfigStore.newProducts" style="width: 100%">
@@ -63,7 +113,7 @@
 
         <!-- 活动信息 -->
         <el-tab-pane label="活动信息">
-          <div style="margin-bottom: 16px">
+          <div class="admin-action">
             <el-button type="primary" @click="openAddActivity">新增活动</el-button>
           </div>
           <el-table :data="homeConfigStore.activities" style="width: 100%">
@@ -80,28 +130,6 @@
         </el-tab-pane>
       </el-tabs>
     </el-card>
-
-    <!-- Banner 对话框 -->
-    <el-dialog v-model="bannerVisible" :title="bannerEditId ? '编辑轮播' : '新增轮播'" width="500px">
-      <el-form :model="bannerForm" label-width="100px">
-        <el-form-item label="标题" required>
-          <el-input v-model="bannerForm.title" />
-        </el-form-item>
-        <el-form-item label="图片URL" required>
-          <el-input v-model="bannerForm.imageUrl" />
-        </el-form-item>
-        <el-form-item label="链接">
-          <el-input v-model="bannerForm.link" placeholder="可选" />
-        </el-form-item>
-        <el-form-item label="排序">
-          <el-input-number v-model="bannerForm.order" :min="1" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="bannerVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveBanner">保存</el-button>
-      </template>
-    </el-dialog>
 
     <!-- 热销产品对话框 -->
     <el-dialog v-model="hotProductVisible" :title="hotProductEditId ? '编辑热销' : '新增热销'" width="500px">
@@ -177,58 +205,145 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { HomeBasicInfo } from '@/api/homeConfig'
 import { useHomeConfigStore } from '@/stores/homeConfigStore'
 
 const homeConfigStore = useHomeConfigStore()
 
-// Banner 相关
-const bannerVisible = ref(false)
-const bannerEditId = ref(null)
-const bannerForm = ref({
-  title: '',
-  imageUrl: '',
-  link: '',
-  order: 1
+const createDefaultBasicInfo = (): HomeBasicInfo => ({
+  heroTitle: '一杯好茶',
+  heroSubtitle: '用心做好每一杯茶',
+  heroButtonText: '浏览产品',
+  heroButtonLink: '/web/products',
+  heroBackgroundType: 'default',
+  heroBackgroundImageUrl: '',
+  heroVideoUrl: '',
+  heroVideoPoster: '',
+  brandModules: [
+    { title: '品牌主张', content: '让当代茶饮回归茶本身，以稳定品质传递温和、真实、可持续的生活方式。' },
+    { title: '品牌价值观', content: '真材实料、长期主义、诚实沟通，用稳定品质建立长期信任。' },
+    { title: '品牌愿景', content: '成为更具东方审美与国际表达力的新式茶饮品牌，让好茶走进更多人的日常。' },
+    { title: '市场定位', content: '面向追求质感生活的城市消费者，提供兼具风味层次与空间体验的精品茶饮。' }
+  ]
 })
 
-const openAddBanner = () => {
-  bannerEditId.value = null
-  bannerForm.value = { title: '', imageUrl: '', link: '', order: 1 }
-  bannerVisible.value = true
+const basicInfoForm = ref<HomeBasicInfo>(createDefaultBasicInfo())
+const heroImageFileInput = ref<HTMLInputElement | null>(null)
+const heroVideoFileInput = ref<HTMLInputElement | null>(null)
+
+const readLocalFileAsDataUrl = (file: File) => {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(new Error('文件读取失败'))
+    reader.readAsDataURL(file)
+  })
 }
 
-const openEditBanner = (row: any) => {
-  bannerEditId.value = row.id
-  bannerForm.value = { ...row }
-  bannerVisible.value = true
+const triggerHeroImageSelect = () => {
+  heroImageFileInput.value?.click()
 }
 
-const saveBanner = async () => {
-  if (!bannerForm.value.title || !bannerForm.value.imageUrl) {
-    ElMessage.error('请填写必要信息')
+const triggerHeroVideoSelect = () => {
+  heroVideoFileInput.value?.click()
+}
+
+const onHeroImageFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('图片大小不能超过 5MB')
+    input.value = ''
     return
   }
+
   try {
-    if (bannerEditId.value) {
-      await homeConfigStore.editBanner(bannerEditId.value, bannerForm.value)
-      ElMessage.success('Banner 更新成功')
-    } else {
-      await homeConfigStore.addBanner(bannerForm.value)
-      ElMessage.success('Banner 新增成功')
-    }
-    bannerVisible.value = false
+    basicInfoForm.value.heroBackgroundImageUrl = await readLocalFileAsDataUrl(file)
+    basicInfoForm.value.heroBackgroundType = 'image'
+    ElMessage.success('图片已选择')
   } catch (error) {
-    ElMessage.error('操作失败')
+    ElMessage.error('图片读取失败')
+  } finally {
+    input.value = ''
   }
 }
 
-const deleteBanner = async (id: any) => {
+const onHeroVideoFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (file.size > 30 * 1024 * 1024) {
+    ElMessage.error('视频大小不能超过 30MB')
+    input.value = ''
+    return
+  }
+
   try {
-    await ElMessageBox.confirm('确定删除？', '提示', { type: 'warning' })
-    await homeConfigStore.removeBanner(id)
-    ElMessage.success('删除成功')
+    basicInfoForm.value.heroVideoUrl = await readLocalFileAsDataUrl(file)
+    basicInfoForm.value.heroBackgroundType = 'video'
+    ElMessage.success('视频已选择')
   } catch (error) {
-    // 用户取消
+    ElMessage.error('视频读取失败')
+  } finally {
+    input.value = ''
+  }
+}
+
+const normalizeBrandModules = (modules?: Array<{ title: string; content: string }>) => {
+  const list = Array.isArray(modules) ? modules.slice(0, 4) : []
+  while (list.length < 4) {
+    list.push({ title: '', content: '' })
+  }
+  return list
+}
+
+const syncBasicInfoForm = () => {
+  const fromStore = homeConfigStore.basicInfo
+  const defaults = createDefaultBasicInfo()
+  basicInfoForm.value = {
+    ...defaults,
+    ...fromStore,
+    brandModules: normalizeBrandModules(fromStore?.brandModules || defaults.brandModules)
+  }
+}
+
+const resetBasicInfo = () => {
+  syncBasicInfoForm()
+}
+
+const saveBasicInfo = async () => {
+  if (!basicInfoForm.value.heroTitle || !basicInfoForm.value.heroSubtitle || !basicInfoForm.value.heroButtonText || !basicInfoForm.value.heroButtonLink) {
+    ElMessage.error('请填写首页主视觉必填项')
+    return
+  }
+
+  if (basicInfoForm.value.heroBackgroundType === 'image' && !basicInfoForm.value.heroBackgroundImageUrl) {
+    ElMessage.error('图片模式下请填写背景图片 URL')
+    return
+  }
+
+  if (basicInfoForm.value.heroBackgroundType === 'video' && !basicInfoForm.value.heroVideoUrl) {
+    ElMessage.error('视频模式下请填写背景视频 URL')
+    return
+  }
+
+  const invalidBrandModule = basicInfoForm.value.brandModules.some(item => !item.title || !item.content)
+  if (invalidBrandModule) {
+    ElMessage.error('请完整填写品牌介绍 4 个模块')
+    return
+  }
+
+  try {
+    await homeConfigStore.saveBasicInfo({
+      ...basicInfoForm.value,
+      brandModules: normalizeBrandModules(basicInfoForm.value.brandModules)
+    })
+    ElMessage.success('首页基础信息保存成功')
+  } catch (error) {
+    ElMessage.error('保存失败')
   }
 }
 
@@ -390,12 +505,8 @@ const deleteActivity = async (id: any) => {
 onMounted(() => {
   homeConfigStore.fetchHomeConfig().catch(() => {
     ElMessage.warning('首页配置加载失败，使用本地数据')
+  }).finally(() => {
+    syncBasicInfoForm()
   })
 })
 </script>
-
-<style scoped>
-.page {
-  padding: 16px;
-}
-</style>
